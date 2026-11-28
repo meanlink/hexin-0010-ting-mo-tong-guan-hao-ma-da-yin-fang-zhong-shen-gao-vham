@@ -1,13 +1,19 @@
 import {can, esc, pollJob} from "../ui.js";
 import * as data from "../press-api.js";
 import {activeRoll} from "../press-state.js";
-import {features} from "../press-codes.js";
+import {features, holdoutStates} from "../press-codes.js";
 import {action, percent} from "../press-utils.js";
 import {heading, feedback, wireRoll} from "../components/press-header.js";
 
 function validation(model) {
   const [[tn, fp], [fn, tp]] = model.confusion;
+  const state = model.holdout_state ?? "valid";
+  const holdout = holdoutStates[state] ?? holdoutStates.valid;
   return `<section class="validation-sheet"><h2>验证样张</h2>
+    <p class="holdout-state ${esc(state)}">${holdout}${
+      state === "invalid" ? "：拟合用过的样签后被领错卷封废，留出指标不再作准，原值仍可查核。"
+      : state === "unverified" ? "：旧模型未记录逐张训练样签，需人工核对是否用过封废样签。"
+      : ""}</p>
     <div class="model-meter"><b>${model.auc.toFixed(3)}</b><span>ROC AUC</span></div>
     <p>留出 ${model.test_samples} 张 / 共 ${model.samples} 张</p>
     <table class="confusion"><caption>阈值 0.50</caption>

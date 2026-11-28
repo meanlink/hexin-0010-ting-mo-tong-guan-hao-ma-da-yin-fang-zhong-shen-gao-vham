@@ -23,3 +23,14 @@ class Verdict(StrEnum):
 class Disposition(StrEnum):
     RELEASE = "release"
     VOID = "void"
+
+
+class SealoutReason(StrEnum):
+    REGULAR = "regular"
+    WRONG_ROLL = "wrong_roll"
+
+
+class HoldoutState(StrEnum):
+    VALID = "valid"
+    INVALID = "invalid"
+    UNVERIFIED = "unverified"

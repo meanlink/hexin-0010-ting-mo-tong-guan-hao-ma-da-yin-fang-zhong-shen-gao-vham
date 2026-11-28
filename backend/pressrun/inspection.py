@@ -6,7 +6,9 @@ from .features import FEATURES, Impression
 from .rolls import cells_for_span, lock_roll
 
 HIGH_RISK = .7
-READ = "SELECT * FROM pipe_marks WHERE roll_code=%s ORDER BY ordinal_num DESC"
+READ = """SELECT m.*, (e.mark_code IS NOT NULL) AS excluded FROM pipe_marks m
+LEFT JOIN sample_exclusions e ON e.mark_code=m.mark_code
+WHERE m.roll_code=%s ORDER BY m.ordinal_num DESC"""
 
 
 def submit(db, roll, values):
@@ -43,6 +45,8 @@ def review(db, code, values, actor):
     mark = db.one("SELECT * FROM pipe_marks WHERE mark_code=%s FOR UPDATE", (code,))
     if mark["mark_state"] != "pending":
         raise HTTPException(409, "印记已经定性，保留原复核记录。")
+    if db.one("SELECT mark_code FROM sample_exclusions WHERE mark_code=%s", (code,)):
+        raise HTTPException(409, "领错卷封废的样签不再用于判读。")
     if values.decision == Verdict.ACCEPTED:
         assessment = current_risk(db, roll, code)
         if not assessment:

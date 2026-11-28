@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from .enums import Disposition, Machine, Verdict
+from .enums import Disposition, Machine, SealoutReason, Verdict
 
 
 class Span(BaseModel):
@@ -43,3 +43,10 @@ class ReviewInput(ClerkNote):
 class CloseoutInput(Span, ClerkNote):
     code: str = Field(pattern=r"^[A-Z0-9-]{3,24}$")
     disposition: Disposition
+    reason: SealoutReason = SealoutReason.REGULAR
+
+    @model_validator(mode="after")
+    def wrong_roll_only_voids(self):
+        if self.reason == SealoutReason.WRONG_ROLL and self.disposition != Disposition.VOID:
+            raise ValueError("注明领错卷时只能封废，不能回收。")
+        return self

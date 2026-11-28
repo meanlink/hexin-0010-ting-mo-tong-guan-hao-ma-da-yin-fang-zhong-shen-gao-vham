@@ -94,6 +94,9 @@
 .ranked-samples li { border-bottom: 1px solid var(--line); padding: .3rem 0; font: 700 1.05rem var(--digits); }
 .ranked-samples b { margin-left: .75rem; }
 .model-hash { color: var(--muted); font-size: .79rem; margin-bottom: 0; overflow-wrap: anywhere; }
+.holdout-state { border-left: 3px solid var(--line); padding-left: .45rem; font-weight: 600; font-size: .86rem; }
+.holdout-state.invalid { border-color: var(--error); color: var(--error); }
+.holdout-state.unverified { border-color: oklch(64% .135 76); color: oklch(43% .098 66); }
 .closeout-layout { grid-template-columns: minmax(0,1.2fr) minmax(280px,1fr); }
 .seal-ledger ol { padding: 0; list-style: none; }
 .seal-ledger li:not(.empty) { padding: .75rem 1rem; margin: .5rem 0; background: var(--ticket); border-top: 2px dashed var(--line); }

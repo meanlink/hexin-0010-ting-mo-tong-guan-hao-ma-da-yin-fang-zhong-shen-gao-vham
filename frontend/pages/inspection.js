@@ -23,13 +23,15 @@ function scanForm() {
 function sample(mark, risk, writable) {
   const priority = risk === undefined ? "待计算" : percent(risk);
   const detail = mark.review_note ? `<p>${esc(mark.review_note)} · ${esc(mark.reviewed_by)}</p>` : "";
+  const frozen = mark.excluded;
   return `<article class="ink-sample" data-mark="${esc(mark.mark_code)}"><div class="mark-imprint"><strong>${mark.ordinal_num}</strong>
     <small>${esc(mark.mark_code)}</small><span>${markStates[mark.mark_state]}</span></div>
     <div class="sample-detail"><h2>${esc(mark.pipe_alias)} / ${machines[mark.machine]}</h2>
     <dl>${Object.entries(features).map(([key, label]) => `<div><dt>${label}</dt><dd>${mark[key]}</dd></div>`).join("")}</dl>
-    ${detail}${mark.mark_state === "pending" ? `<p class="sample-risk ${risk >= .7 ? "urgent" : ""}">模型风险 ${priority}
+    ${detail}${frozen ? '<p class="sample-risk">领错卷封废 · 不再用于训练或留验</p>' : ""}
+    ${!frozen && mark.mark_state === "pending" ? `<p class="sample-risk ${risk >= .7 ? "urgent" : ""}">模型风险 ${priority}
       ${risk >= .7 ? " · 主值核准" : ""}</p>` : ""}
-    ${writable && mark.mark_state === "pending" ? `<form data-verdict>
+    ${writable && !frozen && mark.mark_state === "pending" ? `<form data-verdict>
       <label>现场判读<select name="decision"><option value="accepted">合格留号</option><option value="scrapped">作废隔离</option></select></label>
       <label>人工依据<input name="note" minlength="8" maxlength="240" required></label>
       <button type="submit">写入判读</button></form>${feedback}` : ""}</div></article>`;
